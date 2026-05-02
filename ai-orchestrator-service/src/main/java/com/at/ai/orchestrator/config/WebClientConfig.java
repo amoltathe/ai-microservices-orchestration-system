@@ -1,0 +1,29 @@
+package com.at.ai.orchestrator.config;
+
+import org.slf4j.MDC;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.reactive.function.client.ClientRequest;
+import org.springframework.web.reactive.function.client.WebClient;
+
+@Configuration
+public class WebClientConfig {
+
+    @Bean
+    public WebClient webClient(WebClient.Builder builder) {
+
+        return builder
+                .filter((request, next) -> {
+                    String traceId = MDC.get("traceId");
+
+                    if (traceId != null) {
+                        request = ClientRequest.from(request)
+                                .header("X-TRACE-ID", traceId)
+                                .build();
+                    }
+
+                    return next.exchange(request);
+                })
+                .build();
+    }
+}

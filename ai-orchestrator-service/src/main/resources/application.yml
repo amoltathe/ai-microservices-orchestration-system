@@ -1,0 +1,68 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ai-orchestrator
+
+  ai:
+    # =========================
+    # OPENAI (Cloud LLM - Planner)
+    # =========================
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.2
+          max-output-tokens: 1000
+
+    # =========================
+    # OLLAMA (Local LLM - Dev/Test)
+    # =========================
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qwen2.5-coder:14b
+          temperature: 0.2
+          num-predict: 1000
+
+  main:
+    allow-bean-definition-overriding: true
+
+# =========================
+# WEBCLIENT CONFIG
+# =========================
+webclient:
+  timeout:
+    connect: 3000
+    read: 5000
+
+# =========================
+# LOGGING
+# =========================
+logging:
+  level:
+    root: INFO
+    com.at.ai.orchestrator: DEBUG
+    org.springframework.ai: DEBUG
+
+# =========================
+# ORCHESTRATOR RULES
+# =========================
+orchestrator:
+  planner:
+    provider: ollama   # 🔥 openai IMPORTANT: choose planner source
+    max-retries: 2
+    fallback-enabled: true
+
+  execution:
+    provider: local    # ollama or openai tools
+
+  steps:
+    allowed:
+      - check_inventory
+      - process_payment
+      - create_order
+      - send_notification
